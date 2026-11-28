@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LocalMart - Your neighbourhood market, online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--card:#fff;--g:#e07b1a;--gd:#f28c28;--y:#df3c0b;--bg:#0f172a;--tx:#0f172a;--mu:#0f172a;--bd:#dbe3df;--red:#c0392b}
+body{font:16px/1.55 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;line-height:1.15}
+h2{font-size:1.5rem;margin-bottom:.8rem}h3{font-size:1.05rem}
+small,.mut{color:var(--mu);font-size:.88rem}small{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 5vw;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.brand{font-size:1.4rem;font-weight:800;color:var(--gd);text-decoration:none}
+nav{display:flex;gap:1.1rem;align-items:center}
+nav a{color:var(--tx);text-decoration:none;border-bottom:2px solid transparent}
+nav a.on{border-color:var(--y);font-weight:600}
+.badge{background:var(--red);color:#fff;border-radius:99px;padding:0 .5rem;font-size:.8rem;margin-left:.3rem}
+.hero{background:var(--g);color:#fff;padding:3rem 5vw 3.2rem}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);max-width:17ch}
+.hero p{max-width:52ch;margin:.8rem 0 1.4rem;opacity:.92}
+.awning{height:22px;background:repeating-linear-gradient(90deg,var(--g) 0 40px,var(--card) 40px 80px);border-bottom:3px solid var(--y)}
+.search{display:flex;gap:.5rem;flex-wrap:wrap;max-width:660px}
+.search input{flex:1 1 260px}
+input,select,textarea{font:inherit;padding:.6rem .8rem;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
+.search select,.row select{width:auto}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+main{padding:2rem 5vw 3rem;display:grid;gap:2.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.stack{display:grid;gap:.7rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:1rem}
+.vendor{cursor:pointer;border-top:6px solid var(--g);display:grid;gap:.25rem}
+.vendor.sel{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
+.prod{display:grid;gap:.3rem}.ico{font-size:2.2rem}
+.tag{font-size:.8rem;padding:.1rem .6rem;border-radius:99px;background:#e7efe9;color:var(--gd);width:fit-content}
+.tag.good{background:var(--y);color:#3b2a00;font-weight:600}
+.st-New{background:#fde8c4}.st-Accepted{background:#d9e8f7}.st-Ready{background:#e0f2d8}.st-Delivered{background:#cfe9dc}.st-Cancelled{background:#f6d6d2}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.chips button{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:.3rem .9rem;font:inherit;cursor:pointer}
+.chips button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--gd)}.btn:disabled{background:#b9c4bf;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--red);border:1px solid var(--bd);padding:.3rem .7rem}
+#cart{position:fixed;top:0;right:0;height:100%;width:min(370px,100%);background:var(--card);border-left:1px solid var(--bd);padding:1.2rem;display:flex;flex-direction:column;gap:1rem;transform:translateX(105%);transition:transform .25s;z-index:20}
+#cart.open{transform:none}#items{flex:1;overflow:auto}
+.line{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--bd)}
+.qty{display:flex;gap:.5rem;align-items:center}
+.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+dialog{border:0;border-radius:14px;padding:1.4rem;width:min(440px,92vw);margin:auto}
+dialog::backdrop{background:rgba(10, 13, 30, 0.5)}
+dialog form{display:grid;gap:.7rem}
+.pay{display:grid;gap:.4rem;border:0}.pay label{display:flex;gap:.5rem;align-items:center}.pay input{width:auto}
+#toast{position:fixed;bottom:1.2rem;left:50%;transform:translate(-50%,160%);background:var(--tx);color:#fff;padding:.7rem 1.2rem;border-radius:10px;transition:transform .25s;z-index:30;max-width:92vw}
+#toast.show{transform:translate(-50%,0)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
+.stat b{font-size:1.7rem;font-family:'Bricolage Grotesque',sans-serif}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd)}
+th,td{padding:.6rem .7rem;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top;font-size:.93rem}
+td input,td select{padding:.3rem .5rem;min-width:80px}
+footer{text-align:center;padding:1.5rem;color:var(--mu);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.st-New,.st-Accepted,.st-Ready,.st-Delivered,.st-Cancelled{color:#141423}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#1d2143;--bg:#0f1713;--tx:#e8f0ec;--mu:#9fb0a9;--bd:#2c3b35;--gd:#7fd9b5}
+.tag{background:#16213b}.btn:hover{color:#eeeeee}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#shop">LocalMart</a>
+  <nav>
+    <a data-view="shop" href="#shop">Shop</a>
+    <a data-view="vendor" href="#vendor">Vendor dashboard<span class="badge" id="nb" hidden>0</span></a>
+    <button class="btn" id="cartBtn">Cart (<span id="cc">0</span>)</button>
+  </nav>
+</header>
+<div id="view-shop">
+
+<section class="hero">
+  <h1>Your neighbourhood market, now online</h1>
+  <p>Find shops near you, compare prices and order what you need. Pay online, pay on delivery, or pick up from the shop.</p>
+  <div class="search">
+    
+    <select id="area" aria-label="Choose your area"></select>
+  </div>
+</section>
+<div class="awning" aria-hidden="true"></div>
+
+<main>
+  <section>
+    <div class="row"><h2>Shops near you</h2>
+      <select id="sort" aria-label="Sort shops"><option value="km">Nearest first</option><option value="rt">Best rated first</option></select>
+    </div>
+    <div id="vendors" class="grid"></div>
+  </section>
+
+  <section>
+    <h2 id="ptitle">All products</h2>
+    <div id="chips" class="chips"></div>
+    <div id="products" class="grid"></div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Rate a shop</h2>
+      <form id="rf" class="card stack">
+        <select id="rv" name="v" aria-label="Shop"></select>
+        <input name="u" placeholder="Your name" required>
+        <select name="r" aria-label="Rating"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Okay</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select>
+        <textarea name="t" rows="2" placeholder="How was your experience?" required></textarea>
+        <button class="btn">Post review</button>
+      </form>
+    </div>
+    <div><h2>Recent reviews</h2><div id="revs" class="stack"></div></div>
+  </section>
+
+  <section><h2>My orders</h2><div id="mine" class="stack"></div></section>
+</main>
+
+<footer>LocalMart connects local vendors with the people who live next door.</footer>
+
+</div>
+<div id="view-vendor" hidden>
+<div class="awning" aria-hidden="true"></div>
+
+<main>
+  <section class="row">
+    <h2>Vendor dashboard</h2>
+    <label>Your store <select id="vsel"></select></label>
+  </section>
+
+  <section><div id="stats" class="stats"></div></section>
+
+  <section class="two">
+    <div>
+      <h2>Add a product</h2>
+      <form id="pf" class="card stack">
+        <input name="name" placeholder="Product name" required>
+        <select name="cat" id="pcat" aria-label="Category"></select>
+        <input name="price" type="number" min="1" placeholder="Price in ₹" required>
+        <input name="stock" type="number" min="0" placeholder="Stock quantity" required>
+        <input name="icon" placeholder="Emoji (optional), e.g. 🍪" maxlength="4">
+        <button class="btn">Add product</button>
+      </form>
+    </div>
+    <div>
+      <h2>Open a new store</h2>
+      <form id="sf" class="card stack">
+        <input name="name" placeholder="Store name" required>
+        <input name="area" placeholder="Area or locality" required>
+        <select name="cat" id="scat" aria-label="Main category"></select>
+        <button class="btn">Create store</button>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <h2>Products and stock</h2>
+    <div class="tbl"><table><thead><tr><th>Product</th><th>Price (₹)</th><th>Stock</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Customer orders</h2>
+    <div class="tbl"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead><tbody id="otable"></tbody></table></div>
+  </section>
+</main>
+
+</div>
+<aside id="cart" aria-label="Your cart">
+  <div class="row"><h2>Your cart</h2><button class="btn ghost" onclick="document.getElementById('cart').classList.remove('open')">Close</button></div>
+  <div id="items"></div>
+  <div class="row"><b>Total</b><b id="total">₹0</b></div>
+  <button class="btn" id="go">Checkout</button>
+</aside>
+
+<dialog id="co">
+  <h2>Checkout</h2>
+  <form id="cof">
+    <input name="name" placeholder="Your name" required>
+    <input name="phone" type="tel" placeholder="Phone number" pattern="[0-9]{10}" title="10 digit phone number" required>
+    <textarea id="addr" name="addr" rows="2" placeholder="Delivery address" required></textarea>
+    <fieldset class="pay">
+      <legend>How would you like to pay?</legend>
+      <label><input type="radio" name="pay" value="Online (UPI/Card)" checked> Pay online (UPI or card)</label>
+      <label><input type="radio" name="pay" value="Cash on Delivery"> Cash on delivery</label>
+      <label><input type="radio" name="pay" value="Store Pickup"> Pick up from the shop</label>
+    </fieldset>
+    <div class="row"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn">Place order</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script>
+/* Shared data layer: demo data + localStorage so the shop page and vendor dashboard stay in sync */
+const DB={
+  get(k,d){try{const v=localStorage.getItem('lm_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('lm_'+k,JSON.stringify(v))}catch(e){}}
+};
+const CATS=['Grocery','Fruits & Veg','Dairy','Bakery','Stationery'];
+const seedVendors=[
+ {id:1,name:'Sharma General Store',area:'Model Town',km:0.8,cat:'Grocery',reviews:[{u:'Anita',r:5,t:'Fresh stock and honest prices.'},{u:'Ravi',r:4,t:'Pickup was quick.'}]},
+ {id:2,name:'Green Basket Fruits',area:'Civil Lines',km:1.5,cat:'Fruits & Veg',reviews:[{u:'Meena',r:5,t:'Very fresh vegetables.'}]},
+ {id:3,name:'Gill Dairy and Bakery',area:'Model Town',km:2.1,cat:'Dairy',reviews:[{u:'Sam',r:4,t:'Great paneer.'}]},
+ {id:4,name:'Kapoor Stationers',area:'Old Market',km:3.0,cat:'Stationery',reviews:[]}
+];
+const seedProducts=[
+ [1,'Basmati Rice 1kg','Grocery',95,40,'🍚'],[1,'Sugar 1kg','Grocery',46,60,'🧂'],[1,'Toor Dal 1kg','Grocery',140,25,'🫘'],
+ [1,'Milk 1L','Dairy',60,12,'🥛'],[2,'Tomato 1kg','Fruits & Veg',30,50,'🍅'],[2,'Apple 1kg','Fruits & Veg',150,20,'🍎'],
+ [2,'Potato 1kg','Fruits & Veg',24,80,'🥔'],[3,'Milk 1L','Dairy',58,30,'🥛'],[3,'Paneer 200g','Dairy',85,15,'🧀'],
+ [3,'Bread Loaf','Bakery',40,20,'🍞'],[4,'Notebook A4','Stationery',45,100,'📓'],[4,'Ball Pen (10 pack)','Stationery',60,70,'🖊️']
+].map((p,i)=>({id:i+1,vid:p[0],name:p[1],cat:p[2],price:p[3],stock:p[4],icon:p[5]}));
+
+let vendors=DB.get('vendors',seedVendors),products=DB.get('products',seedProducts),orders=DB.get('orders',[]);
+const save=()=>{DB.set('vendors',vendors);DB.set('products',products);DB.set('orders',orders)};
+const avg=v=>v.reviews.length?(v.reviews.reduce((a,r)=>a+r.r,0)/v.reviews.length).toFixed(1):'New';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2800)}
+/* Another tab (shop or dashboard) changed the data: reload and redraw */
+window.addEventListener('storage',()=>{vendors=DB.get('vendors',vendors);products=DB.get('products',products);orders=DB.get('orders',orders);window.renderShop&&renderShop()});
+
+(function(){
+let cart={},q='',cat='All',area='All',vsel=0,sort='km';
+const me=()=>DB.get('me',{name:'',phone:''});
+const vn=id=>(vendors.find(v=>v.id===id)||{name:'Shop'}).name;
+const inArea=()=>vendors.filter(v=>area==='All'||v.area===area);
+
+function fill(){
+  const a=$('area'),cur=a.value||'All';
+  a.innerHTML='<option value="All">All areas</option>'+[...new Set(vendors.map(v=>v.area))].map(x=>`<option>${esc(x)}</option>`).join('');
+  a.value=[...a.options].some(o=>o.value===cur)?cur:'All';area=a.value;
+  const r=$('rv'),c=r.value;r.innerHTML=vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('');if(c)r.value=c;
+  $('chips').innerHTML=['All',...CATS].map(c=>`<button data-c="${c}" class="${c===cat?'on':''}">${c}</button>`).join('');
+}
+function renderVendors(){
+  const l=inArea().sort((a,b)=>sort==='km'?a.km-b.km:(parseFloat(avg(b))||0)-(parseFloat(avg(a))||0));
+  $('vendors').innerHTML=l.map(v=>`<div class="card vendor ${vsel===v.id?'sel':''}" data-v="${v.id}" tabindex="0"><h3>${esc(v.name)}</h3><small>${esc(v.area)}, ${v.km} km away</small><small>Rating ${avg(v)} from ${v.reviews.length} reviews</small><span class="tag">${products.filter(p=>p.vid===v.id).length} products</span></div>`).join('')||'<p class="mut">No shops in this area yet.</p>';
+}
+function renderProducts(){
+  const ids=inArea().map(v=>v.id);
+  const l=products.filter(p=>ids.includes(p.vid)&&(!vsel||p.vid===vsel)&&(cat==='All'||p.cat===cat)&&p.name.toLowerCase().includes(q));
+  const min=n=>{const s=products.filter(p=>p.name===n&&p.stock>0);return s.length>1?Math.min(...s.map(p=>p.price)):null};
+  $('ptitle').textContent=vsel?'Products at '+vn(vsel):'All products';
+  $('products').innerHTML=l.map(p=>`<div class="card prod"><div class="ico">${esc(p.icon)}</div><h3>${esc(p.name)}</h3><small>${esc(vn(p.vid))}</small><div class="row"><b>₹${p.price}</b>${p.stock&&min(p.name)===p.price?'<span class="tag good">Lowest price</span>':''}</div><small>${p.stock>5?'In stock':p.stock>0?'Only '+p.stock+' left':'Out of stock'}</small><button class="btn" data-a="${p.id}" ${p.stock?'':'disabled'}>Add to cart</button></div>`).join('')||'<p class="mut">No products match your search.</p>';
+}
+function renderCart(){
+  const it=Object.entries(cart).map(([id,n])=>({p:products.find(p=>p.id==id),n})).filter(x=>x.p);
+  $('cc').textContent=it.reduce((a,x)=>a+x.n,0);
+  $('items').innerHTML=it.map(({p,n})=>`<div class="line"><span>${esc(p.icon)} ${esc(p.name)}<small>${esc(vn(p.vid))}, ₹${p.price}</small></span><span class="qty"><button data-m="${p.id}" aria-label="Remove one">−</button>${n}<button data-p="${p.id}" aria-label="Add one">+</button></span></div>`).join('')||'<p class="mut">Your cart is empty. Add something from a nearby shop.</p>';
+  $('total').textContent='₹'+it.reduce((a,x)=>a+x.p.price*x.n,0);
+}
+function renderReviews(){
+  const all=vendors.flatMap(v=>v.reviews.map(r=>({...r,v:v.name}))).slice(-5).reverse();
+  $('revs').innerHTML=all.map(r=>`<div class="card"><b>${esc(r.u)}</b> rated ${r.r}/5<small>${esc(r.v)}</small><p>${esc(r.t)}</p></div>`).join('')||'<p class="mut">No reviews yet. Be the first.</p>';
+}
+function renderMine(){
+  const ph=me().phone,l=ph?orders.filter(o=>o.phone===ph).slice().reverse():[];
+  $('mine').innerHTML=l.map(o=>`<div class="card row"><span><b>${esc(vn(o.vid))}</b><small>${o.items.map(i=>esc(i.name)+' x'+i.qty).join(', ')}</small><small>${esc(o.pay)}, ${esc(o.at)}</small></span><span><b>₹${o.total}</b> <span class="tag st-${o.status}">${o.status}</span></span></div>`).join('')||'<p class="mut">Orders you place will show up here with their status.</p>';
+}
+function render(){window.renderVendor&&renderVendor();fill();renderVendors();renderProducts();renderCart();renderReviews();renderMine()}
+
+
+$('area').onchange=e=>{area=e.target.value;vsel=0;render()};
+$('sort').onchange=e=>{sort=e.target.value;renderVendors()};
+$('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;fill();renderProducts()}};
+const pickShop=e=>{const c=e.target.closest('[data-v]');if(!c||(e.type==='keydown'&&e.key!=='Enter'))return;const id=+c.dataset.v;vsel=vsel===id?0:id;renderVendors();renderProducts()};
+$('vendors').onclick=pickShop;$('vendors').onkeydown=pickShop;
+$('cartBtn').onclick=()=>$('cart').classList.toggle('open');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.a||d.p){const id=d.a||d.p,pr=products.find(p=>p.id==id);if((cart[id]||0)>=pr.stock)return toast('Only '+pr.stock+' in stock');cart[id]=(cart[id]||0)+1;if(d.a)toast(pr.name+' added to cart');renderCart()}
+  if(d.m){cart[d.m]--;if(cart[d.m]<=0)delete cart[d.m];renderCart()}
+});
+$('go').onclick=()=>{
+  if(!Object.keys(cart).length)return toast('Add items to your cart first');
+  const m=me(),f=$('cof');f.name.value=m.name;f.phone.value=m.phone;$('co').showModal();
+};
+$('cof').onchange=e=>{if(e.target.name==='pay')$('addr').required=e.target.value!=='Store Pickup'};
+$('cancel').onclick=()=>$('co').close();
+$('cof').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target),pay=f.get('pay'),by={};
+  Object.entries(cart).forEach(([id,n])=>{const p=products.find(x=>x.id==id);if(!p||n>p.stock)return;p.stock-=n;(by[p.vid]=by[p.vid]||[]).push({name:p.name,qty:n,price:p.price})});
+  const ids=Object.keys(by);if(!ids.length)return toast('Those items just ran out of stock');
+  ids.forEach(v=>orders.push({id:Date.now()+(+v),vid:+v,name:f.get('name'),phone:f.get('phone'),addr:pay==='Store Pickup'?'Pickup at shop':f.get('addr'),pay,items:by[v],total:by[v].reduce((a,i)=>a+i.qty*i.price,0),status:'New',at:new Date().toLocaleString()}));
+  DB.set('me',{name:f.get('name'),phone:f.get('phone')});save();cart={};$('co').close();$('cart').classList.remove('open');
+  toast(pay.startsWith('Online')?'Payment received (demo). Order placed.':'Order placed. The shop has been notified.');render();
+};
+$('rf').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  vendors.find(v=>v.id==f.get('v')).reviews.push({u:f.get('u'),r:+f.get('r'),t:f.get('t')});
+  save();e.target.reset();toast('Review posted');render();
+};
+render();
+
+window.renderShop=render;})();
+(function(){
+let vid=DB.get('vid',1),seen=orders.length;
+const cur=()=>vendors.find(v=>v.id===vid)||vendors[0];
+const STATUS=['New','Accepted','Ready','Delivered','Cancelled'];
+
+function render(){
+  const v=cur();vid=v.id;
+  $('vsel').innerHTML=vendors.map(x=>`<option value="${x.id}" ${x.id===v.id?'selected':''}>${esc(x.name)}</option>`).join('');
+  $('pcat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');$('scat').innerHTML=$('pcat').innerHTML;
+  const ps=products.filter(p=>p.vid===v.id),os=orders.filter(o=>o.vid===v.id).slice().reverse();
+  const sales=os.filter(o=>o.status==='Delivered').reduce((a,o)=>a+o.total,0),nw=os.filter(o=>o.status==='New').length;
+  $('stats').innerHTML=[['Products',ps.length],['Total orders',os.length],['New orders',nw],['Sales (delivered)','₹'+sales],['Low stock items',ps.filter(p=>p.stock<=5).length]].map(s=>`<div class="card stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('');
+  $('nb').textContent=nw;$('nb').hidden=!nw;
+  $('ptable').innerHTML=ps.map(p=>`<tr><td>${esc(p.icon)} ${esc(p.name)}<small>${esc(p.cat)}</small></td><td><input type="number" min="0" value="${p.price}" data-f="price" data-id="${p.id}" aria-label="Price"></td><td><input type="number" min="0" value="${p.stock}" data-f="stock" data-id="${p.id}" aria-label="Stock"></td><td><button class="btn ghost" data-del="${p.id}">Remove</button></td></tr>`).join('')||'<tr><td colspan="4">No products yet. Add your first one above.</td></tr>';
+  $('otable').innerHTML=os.map(o=>`<tr><td>#${String(o.id).slice(-5)}<small>${esc(o.at)}</small></td><td>${esc(o.name)}<small>${esc(o.phone)}</small><small>${esc(o.addr)}</small></td><td>${o.items.map(i=>esc(i.name)+' x'+i.qty).join('<br>')}</td><td>${esc(o.pay)}</td><td><b>₹${o.total}</b></td><td><select data-o="${o.id}" class="st-${o.status}">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="6">No orders yet. New orders appear here with a notification.</td></tr>';
+}
+$('vsel').onchange=e=>{vid=+e.target.value;DB.set('vid',vid);render()};
+document.addEventListener('change',e=>{
+  const d=e.target.dataset;
+  if(d.f){products.find(p=>p.id==d.id)[d.f]=Math.max(0,+e.target.value||0);save();toast('Product updated');render()}
+  if(d.o){orders.find(o=>o.id==d.o).status=e.target.value;save();toast('Order marked '+e.target.value);render()}
+});
+document.addEventListener('click',e=>{
+  const id=e.target.dataset.del;if(!id)return;
+  products=products.filter(p=>p.id!=id);save();toast('Product removed');render();
+});
+$('pf').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  products.push({id:Math.max(0,...products.map(p=>p.id))+1,vid:cur().id,name:f.get('name'),cat:f.get('cat'),price:+f.get('price'),stock:+f.get('stock'),icon:f.get('icon')||'📦'});
+  save();e.target.reset();toast('Product added');render();
+};
+$('sf').onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target),id=Math.max(0,...vendors.map(v=>v.id))+1;
+  vendors.push({id,name:f.get('name'),area:f.get('area'),km:+(Math.random()*4+.5).toFixed(1),cat:f.get('cat'),reviews:[]});
+  vid=id;DB.set('vid',id);save();e.target.reset();toast('Your store is live');render();
+};
+/* Notify when a customer places an order from another tab */
+window.addEventListener('storage',()=>{if(orders.length>seen)toast('New order received');seen=orders.length});
+render();
+
+window.renderVendor=render;})();
+(function(){
+function route(){const v=location.hash==='#vendor'?'vendor':'shop';
+$('view-shop').hidden=v!=='shop';$('view-vendor').hidden=v!=='vendor';
+document.querySelectorAll('nav a[data-view]').forEach(a=>a.classList.toggle('on',a.dataset.view===v));
+window.renderShop&&renderShop();window.scrollTo(0,0)}
+addEventListener('hashchange',route);route();})();
+</script>
+</body>
+</html>
